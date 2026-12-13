@@ -28,8 +28,8 @@ replace solving, solution-counting, and difficulty algorithms.
   - `6×6` with `2×3` regions and values `1..6`.
   - `9×9` with `3×3` regions and values `1..9`.
   - `12×12` with `3×4` regions and values `1..12`.
-  The region dimensions are expressed as rows by columns. Keep the model
-  generic enough to add other valid factor pairs later.
+    The region dimensions are expressed as rows by columns. Keep the model
+    generic enough to add other valid factor pairs later.
 - Treat the variant as explicit metadata wherever needed: validation,
   solving, counting, generation, difficulty evaluation, play state, UI,
   benchmarks, and export/import. Avoid assumptions such as nine values, 81
@@ -229,6 +229,20 @@ Suggested boundaries (names are illustrative):
 - **Benchmark harness:** fixed datasets/seeds and machine-readable reports;
   keep performance instrumentation out of normal gameplay unless useful.
 
+### Grid storage representation
+
+Use two-dimensional row arrays as the canonical grid representation, with
+`cells[row][column]` access and `{ row, column }` coordinates in domain APIs.
+This directly represents the board and keeps row access natural; column and
+region traversal still use loops and region-boundary logic. Validate both the
+outer row count and each row's width.
+
+The supported boards (initially sizes 6, 9, and 12) are small enough that
+performance and memory are not meaningful reasons to prefer flat storage.
+Solver implementations may derive or flatten data locally if measurements
+show a benefit, but should not force the rest of the domain and UI to use flat
+indexes.
+
 Use typed discriminated results for invalid input, unsolvable puzzles,
 multiple solutions, cancellation, and generation failure rather than
 success-shaped fallbacks. Keep operations deterministic when given the same
@@ -294,6 +308,8 @@ work. Keep experiments behind strategy/configuration interfaces.
 
 ### Phase 1 — Domain model and rules
 
+**Status: complete (first increment).**
+
 - Define a compact, validated variant-aware puzzle representation and
   explicit result types.
 - Implement row, column, rectangular-region, and candidate validation without
@@ -302,6 +318,8 @@ work. Keep experiments behind strategy/configuration interfaces.
   including valid grids, duplicate conflicts, malformed variants, and
   candidates. Include cases that catch accidental assumptions about 9 values
   or square regions.
+- Implemented in `src/app/domain/sudoku.ts`; focused tests are in
+  `src/app/domain/sudoku.spec.ts`.
 
 ### Phase 2 — Solver and uniqueness
 
@@ -444,6 +462,13 @@ work. Keep experiments behind strategy/configuration interfaces.
   button. For keyboard entry, check when focus leaves the cell or after three
   seconds of inactivity, whichever occurs first, so multi-digit values such
   as `10` can be entered without a false penalty.
+- **Code documentation:** use TSDoc/JSDoc-style `/** ... */` comments for
+  every function and class, and for exported types or other declarations when
+  their intent or invariants are not obvious. Write comments for IDE hover
+  previews: give a concise summary and document parameters, return values,
+  errors, and non-obvious behavior where useful. Avoid comments that merely
+  restate obvious code; apply this convention consistently throughout the
+  codebase.
 
 ## Open questions to clarify before implementing affected features
 
@@ -464,10 +489,10 @@ solver, unique-solution counter, or initial undo behavior.
   `git@github.com:alexander-rass/sudoku.git`.
 - Product name: **Sudoku: Ninth Horizon**. The Angular/npm identifier is
   `sudoku-ninth-horizon`; the GitHub Pages repository path remains `/sudoku/`.
-- The project is an Angular application. At the time this roadmap was written,
-  the app is still the generated Angular starter UI; Sudoku domain logic,
-  puzzle generation, solver algorithms, game modes, and persistence/export
-  are not implemented.
+- The project is an Angular application. Its UI is still the generated Angular
+  starter. The variant-aware domain model and rule functions are implemented
+  in `src/app/domain/sudoku.ts`; solving, puzzle generation, difficulty
+  evaluation, game modes, and persistence/export are not implemented yet.
 - `angular-cli-ghpages` is configured. `npm run deploy` builds and publishes
   to the `gh-pages` branch; the configured output is
   `dist/sudoku-ninth-horizon/browser` with base href `/sudoku/`.
