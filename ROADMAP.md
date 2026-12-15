@@ -323,14 +323,36 @@ work. Keep experiments behind strategy/configuration interfaces.
 
 ### Phase 2 — Solver and uniqueness
 
+**Status: baseline complete; modular solver family scaffold added.**
+
+- Provide separate strategy interfaces and selection points for finding one
+  solution and counting solutions.
 - Implement baseline recursive backtracking with deterministic behavior for
   every supported variant.
 - Add `find one` and `count up to two` operations; distinguish invalid,
-  unsolvable, unique, and multiple-solution cases.
+  conflicting, unsolvable, unique, and multiple-solution cases.
 - Add representative fixture puzzles and tests, including empty and
   contradictory boards.
 - Define strategy selection/options so alternative algorithms can be added
-  without changing callers.
+  without changing callers. Generic `solveSudoku` and
+  `countSudokuSolutions` functions accept independent strategies and default
+  to the baseline backtracking implementations.
+- Implemented in `src/app/domain/sudoku-solver.ts`. The baseline strategy
+  searches row-major and tries values in ascending order; strategies are
+  exposed through separate `sudokuSolvers` and `sudokuSolutionCounters`
+  registries. Counting defaults to a limit of two and reports when the limit
+  is reached.
+- The modular family scaffold is in
+  `src/app/domain/modular-backtracking-solver.ts`. It defines a replaceable
+  cell-priority strategy and optional forced-move strategies. Its first
+  `modularBacktrackingSolver` entry deliberately throws a clear
+  not-implemented error until its search is implemented. A normal test calls
+  this entry and is expected to fail until the implementation is completed;
+  keep this failure visible rather than marking it as an expected pass.
+- Tests cover each initial variant, multiple solutions, unique solutions,
+  conflicting givens, a locally valid but unsolvable puzzle, malformed input,
+  invalid limits, bounded counts, independent strategy dispatch, and the
+  modular stub in `src/app/domain/sudoku-solver.spec.ts`.
 
 ### Phase 3 — Playable UI vertical slice
 
@@ -491,8 +513,12 @@ solver, unique-solution counter, or initial undo behavior.
   `sudoku-ninth-horizon`; the GitHub Pages repository path remains `/sudoku/`.
 - The project is an Angular application. Its UI is still the generated Angular
   starter. The variant-aware domain model and rule functions are implemented
-  in `src/app/domain/sudoku.ts`; solving, puzzle generation, difficulty
-  evaluation, game modes, and persistence/export are not implemented yet.
+  in `src/app/domain/sudoku.ts`. Independent solver and solution-counter
+  strategies plus the modular solver scaffold are in
+  `src/app/domain/sudoku-solver.ts` and
+  `src/app/domain/modular-backtracking-solver.ts`. Puzzle generation,
+  difficulty evaluation, game modes, and persistence/export are not
+  implemented yet.
 - `angular-cli-ghpages` is configured. `npm run deploy` builds and publishes
   to the `gh-pages` branch; the configured output is
   `dist/sudoku-ninth-horizon/browser` with base href `/sudoku/`.
